@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Biofísico: Membrana como Circuito RC</title>
+    <style>
+        /* Estética Neobrutalista para alta visibilidad académica */
+        :root {
+            --bg-color: #e2e8f0;
+            --panel-bg: #ffffff;
+            --text-main: #000000;
+            --accent-blue: #3b82f6;
+            --accent-red: #ef4444;
+            --accent-yellow: #f59e0b;
+            --border-heavy: 4px solid #000000;
+            --shadow-heavy: 6px 6px 0px #000000;
+        }
+        
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem;
+            line-height: 1.5;
+            font-weight: 600;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        h1, h2, h3 {
+            text-transform: uppercase;
+            letter-spacing: -0.05em;
+        }
+
+        .header-panel {
+            background: var(--accent-yellow);
+            border: var(--border-heavy);
+            box-shadow: var(--shadow-heavy);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+
+        .panel {
+            background: var(--panel-bg);
+            border: var(--border-heavy);
+            box-shadow: var(--shadow-heavy);
+            padding: 2rem;
+            border-radius: 8px;
+        }
+
+        .control-group {
+            background: #f8fafc;
+            border: 2px solid #000;
+            padding: 1rem;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+            box-shadow: 2px 2px 0px #000;
+        }
+
+        label {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            cursor: pointer;
+            accent-color: var(--text-main);
+        }
+
+        .visual-container {
+            border: var(--border-heavy);
+            background: #f1f5f9;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .result-box {
+            background: #cbd5e1;
+            border: var(--border-heavy);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            box-shadow: 3px 3px 0px #000;
+        }
+
+        .result-box.critical {
+            background: var(--text-main);
+            color: #fff;
+            border-color: #000;
+        }
+        
+        .math-text {
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .value {
+            font-size: 1.8rem;
+            font-weight: 900;
+            display: block;
+            margin-top: 0.2rem;
+        }
+
+        .status-alert {
+            padding: 1rem;
+            border: var(--border-heavy);
+            font-size: 1.2rem;
+            font-weight: 900;
+            text-align: center;
+            text-transform: uppercase;
+            box-shadow: 4px 4px 0px #000;
+            margin-top: 1rem;
+        }
+
+        .status-resting { background: #4ade80; }
+        .status-depol { background: var(--accent-red); color: white; }
+        .status-hyper { background: var(--accent-blue); color: white; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-panel">
+        <h1>Circuito Equivalente de Membrana</h1>
+        <p>Integración Electrofisiológica: Capacitancia Lipídica y Resistencia de Canales</p>
+    </div>
+
+    <div class="grid">
+        <div class="panel">
+            <h3>Parámetros Biofísicos</h3>
+            
+            <div class="control-group">
+                <label>Potencial de Membrana (V_m) <span id="val_V">-70 mV</span></label>
+                <input type="range" id="inp_V" min="-120" max="50" step="1" value="-70">
+            </div>
+            <div class="control-group">
+                <label>Variación de Voltaje (dV/dT) <span id="val_dVdT">15 mV/ms</span></label>
+                <input type="range" id="inp_dVdT" min="-100" max="100" step="1" value="15">
+            </div>
+            <div class="control-group">
+                <label>Capacitancia Bicapa (C_m) <span id="val_C">1.0 µF/cm²</span></label>
+                <input type="range" id="inp_C" min="0.1" max="5" step="0.1" value="1.0">
+            </div>
+            <div class="control-group">
+                <label>Dinámica Metabólica (dC/dT) <span id="val_dCdT">0.00 µF/(cm²·ms)</span></label>
+                <input type="range" id="inp_dCdT" min="-1.0" max="1.0" step="0.05" value="0.00">
+            </div>
+            <div class="control-group">
+                <label>Fuga Resistiva (I_leak) <span id="val_IR">5.0 nA</span></label>
+                <input type="range" id="inp_IR" min="0" max="50" step="0.5" value="5.0">
+            </div>
+            <div class="control-group">
+                <label>Resistencia Canal 1 (R_Na) <span id="val_R1">120 MΩ</span></label>
+                <input type="range" id="inp_R1" min="10" max="1000" step="10" value="120">
+            </div>
+            <div class="control-group">
+                <label>Resistencia Canal 2 (R_K) <span id="val_R2">800 MΩ</span></label>
+                <input type="range" id="inp_R2" min="10" max="1000" step="10" value="800">
+            </div>
+        </div>
+
+        <div class="panel">
+            <h3>Diagrama Estructural y Eléctrico</h3>
+            
+            <div class="visual-container">
+                <svg viewBox="0 0 500 300" width="100%" height="300" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="0" y="0" width="500" height="150" fill="#e0f2fe" />
+                    <text x="10" y="25" font-family="monospace" font-weight="bold">Medio Extracelular</text>
+                    <rect x="0" y="150" width="500" height="150" fill="#fef08a" />
+                    <text x="10" y="285" font-family="monospace" font-weight="bold">Medio Intracelular</text>
+
+                    <rect id="svg_bilayer" x="0" y="130" width="500" height="40" fill="#94a3b8" opacity="0.8"/>
+                    <text x="10" y="155" font-family="monospace" font-weight="bold" fill="#fff" font-size="12">Bicapa (C_m)</text>
+
+                    <rect x="150" y="110" width="40" height="80" fill="#f87171" stroke="#000" stroke-width="3"/>
+                    <rect id="svg_pore1" x="165" y="110" width="10" height="80" fill="#fff" stroke="#000" stroke-width="1"/>
+                    <text x="145" y="100" font-family="monospace" font-weight="bold" font-size="12">Canal 1 (R1)</text>
+
+                    <rect x="300" y="110" width="40" height="80" fill="#60a5fa" stroke="#000" stroke-width="3"/>
+                    <rect id="svg_pore2" x="315" y="110" width="10" height="80" fill="#fff" stroke="#000" stroke-width="1"/>
+                    <text x="295" y="100" font-family="monospace" font-weight="bold" font-size="12">Canal 2 (R2)</text>
+
+                    <path d="M 50 60 L 450 60" stroke="#000" stroke-width="4" fill="none"/>
+                    <path d="M 50 240 L 450 240" stroke="#000" stroke-width="4" fill="none"/>
+                    
+                    <path d="M 80 60 L 80 130" stroke="#000" stroke-width="3" fill="none"/>
+                    <path d="M 60 130 L 100 130" stroke="#000" stroke-width="4" fill="none"/>
+                    <path d="M 60 170 L 100 170" stroke="#000" stroke-width="4" fill="none"/>
+                    <path d="M 80 170 L 80 240" stroke="#000" stroke-width="3" fill="none"/>
+                    
+                    <path d="M 170 60 L 170 110" stroke="#000" stroke-width="3" fill="none"/>
+                    <path d="M 170 190 L 170 240" stroke="#000" stroke-width="3" fill="none"/>
+                    
+                    <path d="M 320 60 L 320 110" stroke="#000" stroke-width="3" fill="none"/>
+                    <path d="M 320 190 L 320 240" stroke="#000" stroke-width="3" fill="none"/>
+                </svg>
+            </div>
+
+            <div class="result-box">
+                <div>Resistencia Equivalente (R_eq)</div>
+                <div class="math-text">(R_Na × R_K) / (R_Na + R_K)</div>
+                <span class="value" id="out_Req">0.00 MΩ</span>
+            </div>
+
+            <div class="result-box">
+                <div>Corriente Capacitiva Total (I_c)</div>
+                <div class="math-text">I_c = (C_m × dV/dT) + (V_m × dC/dT)</div>
+                <span class="value" id="out_Ic_total">0.00 nA</span>
+            </div>
+
+            <div class="result-box critical">
+                <div>Fuerza Electromotriz Resultante (E_eq)</div>
+                <div class="math-text">Ley de Ohm: E = I_total × R_eq</div>
+                <span class="value" id="out_Eeq">0.00 mV</span>
+            </div>
+
+            <div id="status_box" class="status-alert status-resting">
+                Estado: Reposo Fisiológico
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Configuración de elementos del DOM
+    const inputs = ['V', 'dVdT', 'C', 'dCdT', 'IR', 'R1', 'R2'];
+    const elements = {};
+    
+    inputs.forEach(id => {
+        elements[id] = document.getElementById(`inp_${id}`);
+        elements[`val_${id}`] = document.getElementById(`val_${id}`);
+        elements[id].addEventListener('input', updateSimulation);
+    });
+
+    // Elementos visuales del SVG
+    const svgBilayer = document.getElementById('svg_bilayer');
+    const svgPore1 = document.getElementById('svg_pore1');
+    const svgPore2 = document.getElementById('svg_pore2');
+    const statusBox = document.getElementById('status_box');
+
+    function updateSimulation() {
+        // 1. Obtener valores
+        const V = parseFloat(elements.V.value);
+        const dVdT = parseFloat(elements.dVdT.value);
+        const C = parseFloat(elements.C.value);
+        const dCdT = parseFloat(elements.dCdT.value);
+        const IR = parseFloat(elements.IR.value);
+        const R1 = parseFloat(elements.R1.value);
+        const R2 = parseFloat(elements.R2.value);
+
+        // Actualizar etiquetas
+        elements.val_V.innerText = `${V} mV`;
+        elements.val_dVdT.innerText = `${dVdT} mV/ms`;
+        elements.val_C.innerText = `${C.toFixed(1)} µF/cm²`;
+        elements.val_dCdT.innerText = `${dCdT.toFixed(2)}`;
+        elements.val_IR.innerText = `${IR.toFixed(1)} nA`;
+        elements.val_R1.innerText = `${R1} MΩ`;
+        elements.val_R2.innerText = `${R2} MΩ`;
+
+        // 2. Cálculos Biofísicos
+        const Req = (R1 * R2) / (R1 + R2);
+        const Ic_total = (C * dVdT) + (V * dCdT);
+        const Eeq = (Ic_total + IR) * Req;
+
+        // Mostrar resultados
+        document.getElementById('out_Req').innerText = `${Req.toFixed(2)} MΩ`;
+        document.getElementById('out_Ic_total').innerText = `${Ic_total.toFixed(2)} nA`;
+        document.getElementById('out_Eeq').innerText = `${Eeq.toFixed(2)} mV`;
+
+        // 3. Actualización Visual (Interactividad del SVG)
+        // Grosor de la membrana basal es 20, aumenta según la capacitancia
+        const bilayerThickness = 20 + (C * 10); 
+        const bilayerY = 150 - (bilayerThickness / 2);
+        svgBilayer.setAttribute('height', bilayerThickness);
+        svgBilayer.setAttribute('y', bilayerY);
+
+        // Ancho de los poros inversamente proporcional a la resistencia
+        // Rango R: 10 a 1000. Si R es menor, el poro es más ancho.
+        const maxPoreWidth = 24;
+        const widthP1 = Math.max(2, maxPoreWidth - (R1 / 1000 * maxPoreWidth));
+        const widthP2 = Math.max(2, maxPoreWidth - (R2 / 1000 * maxPoreWidth));
+        
+        svgPore1.setAttribute('width', widthP1);
+        svgPore1.setAttribute('x', 170 - (widthP1 / 2));
+        svgPore2.setAttribute('width', widthP2);
+        svgPore2.setAttribute('x', 320 - (widthP2 / 2));
+
+        // 4. Lógica de Estado Fisiológico
+        statusBox.className = 'status-alert'; // Reset classes
+        if (Eeq > -50) {
+            statusBox.innerText = "Alerta: Despolarización";
+            statusBox.classList.add('status-depol');
+        } else if (Eeq < -80) {
+            statusBox.innerText = "Alerta: Hiperpolarización";
+            statusBox.classList.add('status-hyper');
+        } else {
+            statusBox.innerText = "Estado: Potencial de Reposo";
+            statusBox.classList.add('status-resting');
+        }
+    }
+
+    // Inicializar simulación
+    updateSimulation();
+</script>
+
+</body>
+</html>
