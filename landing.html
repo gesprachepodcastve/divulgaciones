@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Divulgación | PhysioHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700;900&display=swap');
+
+        body {
+            font-family: 'Public Sans', sans-serif;
+            background-color: #f0f0f0;
+            color: #000;
+        }
+
+        .neo-card {
+            background: #fff;
+            border: 4px solid #000;
+            box-shadow: 8px 8px 0px #000;
+            transition: all 0.2s ease;
+        }
+
+        .neo-card:hover {
+            transform: translate(-4px, -4px);
+            box-shadow: 12px 12px 0px #000;
+        }
+
+        .neo-btn {
+            background: #a3ffac; /* Verde Neón */
+            border: 3px solid #000;
+            box-shadow: 4px 4px 0px #000;
+            font-weight: 900;
+            text-transform: uppercase;
+        }
+
+        .neo-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px #000;
+        }
+
+        .header-stripe {
+            background: #ff7eb6; /* Rosa Nebrutalista */
+            border-bottom: 4px solid #000;
+        }
+
+        .tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border: 2px solid #000;
+            font-size: 0.8rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <header class="header-stripe p-6 mb-12 neo-card">
+        <h1 class="text-4xl md:text-6xl font-black italic uppercase tracking-tighter">
+            Divulgación Científica
+        </h1>
+        <p class="text-xl font-bold mt-2">Ciencia real, explicada para todos.</p>
+    </header>
+
+    <main class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        
+        <article class="neo-card p-6 flex flex-col">
+            <span class="tag bg-yellow-300">NEUROCIENCIAS</span>
+            <h2 class="text-2xl font-black mb-4 uppercase">¿Cómo el cerebro filtra el ruido?</h2>
+            <p class="mb-6 flex-grow font-medium">
+                Una mirada a los mecanismos de atención selectiva y la inhibición lateral en la corteza auditiva.
+            </p>
+            <button class="neo-btn py-2 px-4 w-full">Leer Artículo</button>
+        </article>
+
+        <article class="neo-card p-6 flex flex-col">
+            <span class="tag bg-blue-400 text-white">FISIOLOGÍA</span>
+            <h2 class="text-2xl font-black mb-4 uppercase">El mito de los 2 litros de agua</h2>
+            <p class="mb-6 flex-grow font-medium">
+                Desmontando dogmas sobre la hidratación desde la fisiología renal y el balance osmótico.
+            </p>
+            <button class="neo-btn py-2 px-4 w-full bg-blue-300">Ver Infografía</button>
+        </article>
+
+        <article class="neo-card p-6 flex flex-col">
+            <span class="tag bg-purple-500 text-white">BIOFÍSICA</span>
+            <h2 class="text-2xl font-black mb-4 uppercase">Luz y Visión: Más que óptica</h2>
+            <p class="mb-6 flex-grow font-medium">
+                ¿Cómo transformamos fotones en impulsos eléctricos? La magia de la fototransducción.
+            </p>
+            <button class="neo-btn py-2 px-4 w-full bg-purple-300">Explorar</button>
+        </article>
+
+        <section class="md:col-span-2 lg:col-span-3 neo-card bg-orange-400 p-8 mt-4">
+            <h2 class="text-3xl font-black uppercase mb-4">Boletín de Actualización</h2>
+            <div class="flex flex-col md:flex-row gap-4">
+                <input type="email" placeholder="tu-email@universidad.edu" class="flex-grow p-4 border-4 border-black font-bold focus:outline-none">
+                <button class="neo-btn px-8 py-4 bg-white">Suscribirse</button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="mt-16 text-center">
+        <p class="font-black uppercase tracking-widest border-t-4 border-black pt-4">
+            PhysioHub &copy; 2026 | Hecho para mentes curiosas
+        </p>
+    </footer>
+
+</body>
+</html>
