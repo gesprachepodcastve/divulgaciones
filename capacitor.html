@@ -3,331 +3,225 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Simulador Biofísico: Membrana como Circuito RC</title>
+    <title>GP-PODCAST | MEMBRANA PLASMATICA P1</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        /* Estética Neobrutalista para alta visibilidad académica */
-        :root {
-            --bg-color: #e2e8f0;
-            --panel-bg: #ffffff;
-            --text-main: #000000;
-            --accent-blue: #3b82f6;
-            --accent-red: #ef4444;
-            --accent-yellow: #f59e0b;
-            --border-heavy: 4px solid #000000;
-            --shadow-heavy: 6px 6px 0px #000000;
-        }
-        
-        body {
-            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            margin: 0;
-            padding: 2rem;
-            line-height: 1.5;
-            font-weight: 600;
-        }
-        
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-        }
-        
-        h1, h2, h3 {
-            text-transform: uppercase;
-            letter-spacing: -0.05em;
-        }
-
-        .header-panel {
-            background: var(--accent-yellow);
-            border: var(--border-heavy);
-            box-shadow: var(--shadow-heavy);
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-            border-radius: 8px;
-            text-align: center;
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 2rem;
-        }
-
-        @media (max-width: 900px) {
-            .grid { grid-template-columns: 1fr; }
-        }
-
-        .panel {
-            background: var(--panel-bg);
-            border: var(--border-heavy);
-            box-shadow: var(--shadow-heavy);
-            padding: 2rem;
-            border-radius: 8px;
-        }
-
-        .control-group {
-            background: #f8fafc;
-            border: 2px solid #000;
-            padding: 1rem;
-            border-radius: 4px;
-            margin-bottom: 1rem;
-            box-shadow: 2px 2px 0px #000;
-        }
-
-        label {
-            display: flex;
-            justify-content: space-between;
-            font-weight: 800;
-            margin-bottom: 0.5rem;
-            font-size: 0.95rem;
-        }
-
-        input[type="range"] {
-            width: 100%;
-            cursor: pointer;
-            accent-color: var(--text-main);
-        }
-
-        .visual-container {
-            border: var(--border-heavy);
-            background: #f1f5f9;
-            border-radius: 4px;
-            overflow: hidden;
-            margin-bottom: 2rem;
-            position: relative;
-        }
-
-        .result-box {
-            background: #cbd5e1;
-            border: var(--border-heavy);
-            padding: 1rem;
-            margin-bottom: 1rem;
-            border-radius: 4px;
-            font-size: 1.1rem;
-            box-shadow: 3px 3px 0px #000;
-        }
-
-        .result-box.critical {
-            background: var(--text-main);
-            color: #fff;
-            border-color: #000;
-        }
-        
-        .math-text {
-            font-family: 'Courier New', Courier, monospace;
-            font-size: 1rem;
-            margin-top: 0.5rem;
-        }
-
-        .value {
-            font-size: 1.8rem;
-            font-weight: 900;
-            display: block;
-            margin-top: 0.2rem;
-        }
-
-        .status-alert {
-            padding: 1rem;
-            border: var(--border-heavy);
-            font-size: 1.2rem;
-            font-weight: 900;
-            text-align: center;
-            text-transform: uppercase;
-            box-shadow: 4px 4px 0px #000;
-            margin-top: 1rem;
-        }
-
-        .status-resting { background: #4ade80; }
-        .status-depol { background: var(--accent-red); color: white; }
-        .status-hyper { background: var(--accent-blue); color: white; }
-
+        @import url('https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;700;900&display=swap');
+        body { font-family: 'Public Sans', sans-serif; background-color: #e5e7eb; }
+        .neo-brutal { background: white; border: 4px solid black; box-shadow: 8px 8px 0px 0px rgba(0,0,0,1); }
+        .neo-btn { background: #ffdf00; border: 3px solid black; box-shadow: 4px 4px 0px 0px rgba(0,0,0,1); font-weight: 900; text-transform: uppercase; transition: 0.1s; display: inline-block; }
+        .neo-btn:active { box-shadow: 0px 0px 0px 0px; transform: translate(4px, 4px); }
+        .neo-btn-purple { background: #a855f7; color: white; }
+        input[type=range] { -webkit-appearance: none; background: black; height: 8px; }
+        input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; height: 24px; width: 12px; background: #a855f7; border: 2px solid white; cursor: pointer; }
     </style>
 </head>
-<body>
+<body class="p-4">
 
-<div class="container">
-    <div class="header-panel">
-        <h1>Circuito Equivalente de Membrana</h1>
-        <p>Integración Electrofisiológica: Capacitancia Lipídica y Resistencia de Canales</p>
-    </div>
-
-    <div class="grid">
-        <div class="panel">
-            <h3>Parámetros Biofísicos</h3>
+    <header class="max-w-6xl mx-auto mb-8">
+        <h1 class="text-5xl font-900 uppercase italic tracking-tighter bg-black text-white inline-block px-4 py-2 mb-4">
+            GP-PODCAST | PhysioPrepas: Laboratorio de Biofísica.
+        </h1>
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+                <p class="text-xl font-bold border-l-8 border-purple-600 pl-4 uppercase text-black">Modelo de Circuito Equivalente (RC en Paralelo) de la Membrana Celular.</p>
+            </div>
             
-            <div class="control-group">
-                <label>Potencial de Membrana (V_m) <span id="val_V">-70 mV</span></label>
-                <input type="range" id="inp_V" min="-120" max="50" step="1" value="-70">
-            </div>
-            <div class="control-group">
-                <label>Variación de Voltaje (dV/dT) <span id="val_dVdT">15 mV/ms</span></label>
-                <input type="range" id="inp_dVdT" min="-100" max="100" step="1" value="15">
-            </div>
-            <div class="control-group">
-                <label>Capacitancia Bicapa (C_m) <span id="val_C">1.0 µF/cm²</span></label>
-                <input type="range" id="inp_C" min="0.1" max="5" step="0.1" value="1.0">
-            </div>
-            <div class="control-group">
-                <label>Dinámica Metabólica (dC/dT) <span id="val_dCdT">0.00 µF/(cm²·ms)</span></label>
-                <input type="range" id="inp_dCdT" min="-1.0" max="1.0" step="0.05" value="0.00">
-            </div>
-            <div class="control-group">
-                <label>Fuga Resistiva (I_leak) <span id="val_IR">5.0 nA</span></label>
-                <input type="range" id="inp_IR" min="0" max="50" step="0.5" value="5.0">
-            </div>
-            <div class="control-group">
-                <label>Resistencia Canal 1 (R_Na) <span id="val_R1">120 MΩ</span></label>
-                <input type="range" id="inp_R1" min="10" max="1000" step="10" value="120">
-            </div>
-            <div class="control-group">
-                <label>Resistencia Canal 2 (R_K) <span id="val_R2">800 MΩ</span></label>
-                <input type="range" id="inp_R2" min="10" max="1000" step="10" value="800">
-            </div>
+            <a href="potencial de accion.html" class="neo-btn px-6 py-3 text-sm text-black no-underline">
+                <span class="flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                    VER CIRCUITO RC vs. MODELO DEL MOSAICO FLUÍDO
+                </span>
+            </a>
         </div>
+    </header>
 
-        <div class="panel">
-            <h3>Diagrama Estructural y Eléctrico</h3>
-            
-            <div class="visual-container">
-                <svg viewBox="0 0 500 300" width="100%" height="300" xmlns="http://www.w3.org/2000/svg">
-                    <rect x="0" y="0" width="500" height="150" fill="#e0f2fe" />
-                    <text x="10" y="25" font-family="monospace" font-weight="bold">Medio Extracelular</text>
-                    <rect x="0" y="150" width="500" height="150" fill="#fef08a" />
-                    <text x="10" y="285" font-family="monospace" font-weight="bold">Medio Intracelular</text>
-
-                    <rect id="svg_bilayer" x="0" y="130" width="500" height="40" fill="#94a3b8" opacity="0.8"/>
-                    <text x="10" y="155" font-family="monospace" font-weight="bold" fill="#fff" font-size="12">Bicapa (C_m)</text>
-
-                    <rect x="150" y="110" width="40" height="80" fill="#f87171" stroke="#000" stroke-width="3"/>
-                    <rect id="svg_pore1" x="165" y="110" width="10" height="80" fill="#fff" stroke="#000" stroke-width="1"/>
-                    <text x="145" y="100" font-family="monospace" font-weight="bold" font-size="12">Canal 1 (R1)</text>
-
-                    <rect x="300" y="110" width="40" height="80" fill="#60a5fa" stroke="#000" stroke-width="3"/>
-                    <rect id="svg_pore2" x="315" y="110" width="10" height="80" fill="#fff" stroke="#000" stroke-width="1"/>
-                    <text x="295" y="100" font-family="monospace" font-weight="bold" font-size="12">Canal 2 (R2)</text>
-
-                    <path d="M 50 60 L 450 60" stroke="#000" stroke-width="4" fill="none"/>
-                    <path d="M 50 240 L 450 240" stroke="#000" stroke-width="4" fill="none"/>
-                    
-                    <path d="M 80 60 L 80 130" stroke="#000" stroke-width="3" fill="none"/>
-                    <path d="M 60 130 L 100 130" stroke="#000" stroke-width="4" fill="none"/>
-                    <path d="M 60 170 L 100 170" stroke="#000" stroke-width="4" fill="none"/>
-                    <path d="M 80 170 L 80 240" stroke="#000" stroke-width="3" fill="none"/>
-                    
-                    <path d="M 170 60 L 170 110" stroke="#000" stroke-width="3" fill="none"/>
-                    <path d="M 170 190 L 170 240" stroke="#000" stroke-width="3" fill="none"/>
-                    
-                    <path d="M 320 60 L 320 110" stroke="#000" stroke-width="3" fill="none"/>
-                    <path d="M 320 190 L 320 240" stroke="#000" stroke-width="3" fill="none"/>
-                </svg>
-            </div>
-
-            <div class="result-box">
-                <div>Resistencia Equivalente (R_eq)</div>
-                <div class="math-text">(R_Na × R_K) / (R_Na + R_K)</div>
-                <span class="value" id="out_Req">0.00 MΩ</span>
-            </div>
-
-            <div class="result-box">
-                <div>Corriente Capacitiva Total (I_c)</div>
-                <div class="math-text">I_c = (C_m × dV/dT) + (V_m × dC/dT)</div>
-                <span class="value" id="out_Ic_total">0.00 nA</span>
-            </div>
-
-            <div class="result-box critical">
-                <div>Fuerza Electromotriz Resultante (E_eq)</div>
-                <div class="math-text">Ley de Ohm: E = I_total × R_eq</div>
-                <span class="value" id="out_Eeq">0.00 mV</span>
-            </div>
-
-            <div id="status_box" class="status-alert status-resting">
-                Estado: Reposo Fisiológico
-            </div>
-        </div>
-    </div>
-</div>
-
-<script>
-    // Configuración de elementos del DOM
-    const inputs = ['V', 'dVdT', 'C', 'dCdT', 'IR', 'R1', 'R2'];
-    const elements = {};
-    
-    inputs.forEach(id => {
-        elements[id] = document.getElementById(`inp_${id}`);
-        elements[`val_${id}`] = document.getElementById(`val_${id}`);
-        elements[id].addEventListener('input', updateSimulation);
-    });
-
-    // Elementos visuales del SVG
-    const svgBilayer = document.getElementById('svg_bilayer');
-    const svgPore1 = document.getElementById('svg_pore1');
-    const svgPore2 = document.getElementById('svg_pore2');
-    const statusBox = document.getElementById('status_box');
-
-    function updateSimulation() {
-        // 1. Obtener valores
-        const V = parseFloat(elements.V.value);
-        const dVdT = parseFloat(elements.dVdT.value);
-        const C = parseFloat(elements.C.value);
-        const dCdT = parseFloat(elements.dCdT.value);
-        const IR = parseFloat(elements.IR.value);
-        const R1 = parseFloat(elements.R1.value);
-        const R2 = parseFloat(elements.R2.value);
-
-        // Actualizar etiquetas
-        elements.val_V.innerText = `${V} mV`;
-        elements.val_dVdT.innerText = `${dVdT} mV/ms`;
-        elements.val_C.innerText = `${C.toFixed(1)} µF/cm²`;
-        elements.val_dCdT.innerText = `${dCdT.toFixed(2)}`;
-        elements.val_IR.innerText = `${IR.toFixed(1)} nA`;
-        elements.val_R1.innerText = `${R1} MΩ`;
-        elements.val_R2.innerText = `${R2} MΩ`;
-
-        // 2. Cálculos Biofísicos
-        const Req = (R1 * R2) / (R1 + R2);
-        const Ic_total = (C * dVdT) + (V * dCdT);
-        const Eeq = (Ic_total + IR) * Req;
-
-        // Mostrar resultados
-        document.getElementById('out_Req').innerText = `${Req.toFixed(2)} MΩ`;
-        document.getElementById('out_Ic_total').innerText = `${Ic_total.toFixed(2)} nA`;
-        document.getElementById('out_Eeq').innerText = `${Eeq.toFixed(2)} mV`;
-
-        // 3. Actualización Visual (Interactividad del SVG)
-        // Grosor de la membrana basal es 20, aumenta según la capacitancia
-        const bilayerThickness = 20 + (C * 10); 
-        const bilayerY = 150 - (bilayerThickness / 2);
-        svgBilayer.setAttribute('height', bilayerThickness);
-        svgBilayer.setAttribute('y', bilayerY);
-
-        // Ancho de los poros inversamente proporcional a la resistencia
-        // Rango R: 10 a 1000. Si R es menor, el poro es más ancho.
-        const maxPoreWidth = 24;
-        const widthP1 = Math.max(2, maxPoreWidth - (R1 / 1000 * maxPoreWidth));
-        const widthP2 = Math.max(2, maxPoreWidth - (R2 / 1000 * maxPoreWidth));
+    <main class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-6">
         
-        svgPore1.setAttribute('width', widthP1);
-        svgPore1.setAttribute('x', 170 - (widthP1 / 2));
-        svgPore2.setAttribute('width', widthP2);
-        svgPore2.setAttribute('x', 320 - (widthP2 / 2));
+        <div class="lg:col-span-4 neo-brutal p-6 bg-white">
+            <h2 class="text-xl font-900 mb-6 border-b-4 border-black pb-2 uppercase text-black">Parámetros del Circuito</h2>
+            
+            <div class="mb-6">
+                <label class="block font-black text-xs uppercase mb-1 text-purple-700">Estimulación (Eext / mV)</label>
+                <input type="range" id="v-ext" min="0" max="100" value="0" class="w-full">
+                <div class="flex justify-between font-bold mt-1 text-black"><span id="v-val">0 mV</span></div>
+            </div>
 
-        // 4. Lógica de Estado Fisiológico
-        statusBox.className = 'status-alert'; // Reset classes
-        if (Eeq > -50) {
-            statusBox.innerText = "Alerta: Despolarización";
-            statusBox.classList.add('status-depol');
-        } else if (Eeq < -80) {
-            statusBox.innerText = "Alerta: Hiperpolarización";
-            statusBox.classList.add('status-hyper');
-        } else {
-            statusBox.innerText = "Estado: Potencial de Reposo";
-            statusBox.classList.add('status-resting');
+            <div class="mb-6">
+                <label class="block font-black text-xs uppercase mb-1 text-red-600">Conductancia G (1/R)</label>
+                <input type="range" id="g-mem" min="1" max="50" value="10" class="w-full">
+                <div class="flex justify-between font-bold mt-1 text-black"><span id="g-val">10 mS</span></div>
+            </div>
+
+            <div class="mb-6">
+                <label class="block font-black text-xs uppercase mb-1 text-blue-600">Capacitancia Membrana (Cm)</label>
+                <input type="range" id="c-mem" min="1" max="100" value="50" class="w-full">
+                <div class="flex justify-between font-bold mt-1 text-black"><span id="c-val">50 µF</span></div>
+            </div>
+
+            <div class="p-4 bg-yellow-100 border-2 border-black">
+                <h3 class="font-900 text-sm mb-1 uppercase text-black">Cálculo de Constante de Tiempo</h3>
+                <p class="text-2xl font-black italic text-black">τ = <span id="tau-val">0.00</span> ms</p>
+                <p class="text-[10px] font-bold mt-1 italic text-black">Determina qué tan rápido se carga el capacitor celular.</p>
+            </div>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-col gap-6">
+            
+            <div class="neo-brutal p-4 bg-white h-64">
+                <canvas id="voltageChart"></canvas>
+            </div>
+
+            <div class="neo-brutal p-4 bg-white relative overflow-hidden h-48 border-dashed border-gray-400">
+                <div class="absolute inset-x-0 top-1/2 h-8 bg-orange-100 border-y-4 border-black -translate-y-1/2 flex items-center justify-center font-black text-[10px] opacity-50 uppercase tracking-widest text-black">Bicapa Lipídica</div>
+                <div id="ion-field" class="relative w-full h-full">
+                    </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-12 neo-brutal p-6 bg-purple-50 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="border-r-0 md:border-r-2 border-black pr-4">
+                <h4 class="font-900 uppercase underline text-purple-800">Carga de Espacio</h4>
+                <p class="text-xs font-bold leading-tight text-black">Como viste en los diagramas, los iones no cruzan al inicio. Se acumulan en la cara interna/externa creando un campo eléctrico que cambia el voltaje sin flujo real.</p>
+            </div>
+            <div class="border-r-0 md:border-r-2 border-black pr-4">
+                <h4 class="font-900 uppercase underline text-red-800">Flujo Resistivo</h4>
+                <p class="text-xs font-bold leading-tight text-black">Cuando el voltaje alcanza el estado estacionario, el capacitor deja de cargarse y toda la corriente pasa por la resistencia (canales iónicos).</p>
+            </div>
+            <div>
+                <h4 class="font-900 uppercase underline text-blue-800">Significado de Tau (τ)</h4>
+                <p class="text-xs font-bold leading-tight text-black">Es el tiempo necesario para alcanzar el 63% del voltaje final. Una membrana con más canales (mayor G) tiene un tau menor y responde más rápido.</p>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const ctx = document.getElementById('voltageChart').getContext('2d');
+        let vData = Array(50).fill(0);
+        let labels = Array(50).fill('');
+
+        const chart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Potencial de Membrana (Vm)',
+                    data: vData,
+                    borderColor: 'black',
+                    borderWidth: 4,
+                    fill: true,
+                    backgroundColor: 'rgba(168, 85, 247, 0.2)',
+                    pointRadius: 0,
+                    tension: 0.4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: { 
+                    y: { min: -10, max: 110, grid: { color: '#000' } },
+                    x: { display: false }
+                },
+                plugins: { legend: { labels: { font: { weight: 'bold' } } } }
+            }
+        });
+
+        const vExtInput = document.getElementById('v-ext');
+        const gMemInput = document.getElementById('g-mem');
+        const cMemInput = document.getElementById('c-mem');
+        const ionField = document.getElementById('ion-field');
+
+        function update() {
+            const Ve = parseInt(vExtInput.value);
+            const G = parseInt(gMemInput.value) / 100; 
+            const C = parseInt(cMemInput.value); 
+            const R = 1 / G;
+            const Tau = R * C;
+
+            document.getElementById('v-val').innerText = `${Ve} mV`;
+            document.getElementById('g-val').innerText = `${(G*100).toFixed(0)} mS`;
+            document.getElementById('c-val').innerText = `${C} µF`;
+            document.getElementById('tau-val').innerText = Tau.toFixed(2);
+
+            let currentV = vData[vData.length - 1];
+            let nextV = currentV + (Ve - currentV) * (1 / (Tau + 1));
+
+            vData.push(nextV);
+            vData.shift();
+            chart.update('none');
+
+            updateIons(nextV, Ve);
+            
+            requestAnimationFrame(update);
         }
-    }
 
-    // Inicializar simulación
-    updateSimulation();
-</script>
+        for(let i=0; i<30; i++) {
+            const ion = document.createElement('div');
+            ion.className = 'absolute w-3 h-3 rounded-full border border-black ion-particle';
+            ion.style.left = Math.random() * 95 + '%';
+            const isExtra = i < 15;
+            ion.style.backgroundColor = isExtra ? '#ef4444' : '#3b82f6';
+            ion.dataset.baseY = isExtra ? 10 : 80;
+            ionField.appendChild(ion);
+        }
 
+        function updateIons(voltage, target) {
+            const particles = document.querySelectorAll('.ion-particle');
+            particles.forEach((p, index) => {
+                const baseY = parseFloat(p.dataset.baseY);
+                const isExtra = index < 15;
+                const movement = (voltage / 100) * 25;
+                const newY = isExtra ? (baseY + movement) : (baseY - movement);
+                p.style.top = newY + '%';
+                
+                if(Math.random() > 0.98 && parseInt(gMemInput.value) > 30) {
+                    p.style.opacity = 0.2;
+                    setTimeout(() => p.style.opacity = 1, 100);
+                }
+            });
+        }
+
+        update();
+    </script>
+    <footer class="w-full max-w-6xl mt-12 mb-8 p-0">
+        <div class="bg-white brutalist-border brutalist-shadow flex flex-col md:flex-row items-center justify-between overflow-hidden">
+
+            <div class="p-6 md:p-8 space-y-2">
+                <h3 class="text-2xl font-black uppercase tracking-tighter italic">
+                    READY PA LA SIGUIENTE FISIOPREPA? 🙌
+                </h3>
+                <p class="font-bold text-gray-700">
+                    Únete a la comunidad, y no te quedes sin saber más acerca de nuestros nuevos contenidos.
+                </p>
+            </div>
+
+            <a href="https://chat.whatsapp.com/L1En2v5yRg98u6WRWLggnj"
+               target="_blank"
+               class="w-full md:w-auto bg-[#25D366] p-6 md:p-8 flex items-center justify-center gap-3 border-t-4 md:border-t-0 md:border-l-4 border-black hover:bg-white transition-all group">
+
+                <i class="fab fa-whatsapp text-4xl md:text-5xl group-hover:scale-110 transition-transform"></i>
+
+                <div class="flex flex-col">
+                    <span class="font-black text-xl uppercase leading-none">Grupo de Apoyo</span>
+                    <span class="font-bold text-sm opacity-80 uppercase tracking-widest">ZV ACADEMY</span>
+                </div>
+
+                <i class="fas fa-arrow-right ml-4 text-2xl group-hover:translate-x-2 transition-transform"></i>
+            </a>
+
+        </div>
+
+        <div class="mt-4 flex justify-between items-center px-2">
+            <span class="bg-black text-white px-3 py-1 font-black text-xs uppercase tracking-widest">
+                Una iniciativa de <a href="https://www.instagram.com/gesprache_vzla" />GESPRACHEPODCASTVE</a>
+            </span>
+            <div class="flex gap-4">
+                <i class="fas fa-microscope text-gray-400"></i>
+                <i class="fas fa-dna text-gray-400"></i>
+                <i class="fas fa-heartbeat text-gray-400"></i>
+            </div>
+        </div>
+    </footer>
 </body>
 </html>
